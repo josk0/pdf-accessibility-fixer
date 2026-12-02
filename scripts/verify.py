@@ -65,8 +65,7 @@ txt = collections.defaultdict(str); untagged = collections.defaultdict(str); nch
 with pdfplumber.open(fixed) as pl:
     for i, pg in enumerate(pl.pages):
         for ch in pg.chars:
-            if ch["text"].isspace(): continue
-            nchars[i] += 1
+            if not ch["text"].isspace(): nchars[i] += 1
             if ch.get("mcid") is not None: txt[(i, ch["mcid"])] += ch["text"]
             else: untagged[i] += ch["text"]
 pages = {pg.objgen: i for i, pg in enumerate(pf.pages)}
@@ -103,7 +102,7 @@ if noalt: fails.append(f"{noalt} figures without alt text")
 # coverage: characters the tag tree reaches (what a screen reader gets) against everything drawn on the page
 reached = collections.Counter()
 for (pg_, m), t in txt.items():
-    if (pg_, m) in used: reached[pg_] += len(t)
+    if (pg_, m) in used: reached[pg_] += sum(not x.isspace() for x in t)
     else: untagged[pg_] += t
 total = sum(nchars.values())
 if total:
