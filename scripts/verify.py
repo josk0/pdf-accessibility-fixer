@@ -44,6 +44,7 @@ if len(a) == len(b):
 po, pf = pikepdf.open(orig), pikepdf.open(fixed)
 TAG = re.compile(rb"/[A-Za-z0-9_#.\-]+\s*<<\s*/MCID\s+\d+\s*>>\s*BDC|/[A-Za-z0-9_#.\-]+\s*BMC|EMC")
 def body(pg):
+    if "/Contents" not in pg.obj: return b""  # a blank page may have no content stream
     c = pg.obj.Contents; c = list(c) if isinstance(c, pikepdf.Array) else [c]
     return b"".join(s.read_bytes() for s in c)
 if len(po.pages) == len(pf.pages):
