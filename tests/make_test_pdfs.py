@@ -19,6 +19,7 @@ Verify cases (original -> fixed):
                  and coverage counts each ligature glyph once (100%, not more)
   lost_text      original as in ligatures, the fixed file's ligatures extract as junk: lost-characters warning
   no_spaces      words placed apart by kerning, with no space characters: space-ratio warning
+  blank_page     the baseline pair plus a second page with no content stream at all: PASS, no crash
 Audit cases:
   untagged       -> TAG
   tagged         the baseline fixed file -> REPAIR
@@ -149,6 +150,10 @@ def make(out):
          fixed_cmap=unicode_cmap([(0x1E, "0066006C"), (0x1F, "00660069")]))
     pair("lost_text", lig, lig, differences=diffs, orig_cmap=unicode_cmap([(0x1E, "FB02"), (0x1F, "FB01")]),
          fixed_cmap=unicode_cmap([(0x1E, "FFFD"), (0x1F, "FFFD")]))
+    for kind in ("original", "fixed"):
+        p = pikepdf.open(out / f"baseline.{kind}.pdf")
+        del p.add_blank_page(page_size=(W, H)).obj["/Contents"]
+        p.save(out / f"blank_page.{kind}.pdf", deterministic_id=True)
     run = page_blocks(spaces=False)
     pair("no_spaces", run, run)
     build(out / "audit-untagged.pdf", base)
@@ -169,6 +174,7 @@ VERIFY = {
     "ligatures": (0, ["1082 of 1082 characters reachable"], ["lost"]),
     "lost_text": (0, ["extractable characters"], []),
     "no_spaces": (0, ["almost no spaces"], []),
+    "blank_page": (0, ["PASS"], ["Traceback"]),
 }
 AUDIT = {"untagged": "path: TAG ", "tagged": "path: REPAIR ", "outlined": "path: OCR+TAG "}
 
