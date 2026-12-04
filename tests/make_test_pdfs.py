@@ -15,7 +15,8 @@ Verify cases (original -> fixed):
   figure_no_alt  a Figure without /Alt: FAIL
   pixels         one line of text moved by 2 pt: FAIL
   tool_names     /Producer names the tool: FAIL
-  ligatures      original text extracts as U+FB01/U+FB02, fixed as "fi"/"fl": no lost-characters warning
+  ligatures      original text extracts as U+FB01/U+FB02, fixed as "fi"/"fl": no lost-characters warning,
+                 and coverage counts each ligature glyph once (100%, not more)
   lost_text      original as in ligatures, the fixed file's ligatures extract as junk: lost-characters warning
   no_spaces      words placed apart by kerning, with no space characters: space-ratio warning
 Audit cases:
@@ -165,7 +166,7 @@ VERIFY = {
     "figure_no_alt": (1, ["1 figures without alt text"], []),
     "pixels": (1, ["pixels differ"], []),
     "tool_names": (1, ["tool traces in metadata"], []),
-    "ligatures": (0, [], ["lost"]),
+    "ligatures": (0, ["1082 of 1082 characters reachable"], ["lost"]),
     "lost_text": (0, ["extractable characters"], []),
     "no_spaces": (0, ["almost no spaces"], []),
 }
