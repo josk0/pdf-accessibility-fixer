@@ -61,12 +61,12 @@ if not str(r.get("/Lang", "")): fails.append("no document language")
 if not b.metadata.get("title"): fails.append("no title")
 if not bool(r.get("/ViewerPreferences", {}).get("/DisplayDocTitle", False)): fails.append("DisplayDocTitle not set")
 
-txt = collections.defaultdict(str); untagged = collections.defaultdict(str); nchars = collections.Counter(); used = set()
+txt = collections.defaultdict(str); untagged = collections.defaultdict(str); nchars = collections.Counter(); glyphs = collections.Counter(); used = set()
 with pdfplumber.open(fixed) as pl:
     for i, pg in enumerate(pl.pages):
         for ch in pg.chars:
-            if not ch["text"].isspace(): nchars[i] += 1
-            if ch.get("mcid") is not None: txt[(i, ch["mcid"])] += ch["text"]
+            ink = any(not x.isspace() for x in ch["text"]); nchars[i] += ink  # a glyph counts once, also when it extracts as "fi"
+            if ch.get("mcid") is not None: txt[(i, ch["mcid"])] += ch["text"]; glyphs[(i, ch["mcid"])] += ink
             else: untagged[i] += ch["text"]
 pages = {pg.objgen: i for i, pg in enumerate(pf.pages)}
 rm = r.StructTreeRoot.get("/RoleMap", {}) if "/StructTreeRoot" in r else {}
@@ -102,7 +102,7 @@ if noalt: fails.append(f"{noalt} figures without alt text")
 # coverage: characters the tag tree reaches (what a screen reader gets) against everything drawn on the page
 reached = collections.Counter()
 for (pg_, m), t in txt.items():
-    if (pg_, m) in used: reached[pg_] += sum(not x.isspace() for x in t)
+    if (pg_, m) in used: reached[pg_] += glyphs[(pg_, m)]
     else: untagged[pg_] += t
 total = sum(nchars.values())
 if total:
